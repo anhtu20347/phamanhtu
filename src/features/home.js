@@ -19,6 +19,10 @@ window.HomeFeature = {
     if (!d.cv) d.cv = {};
     const cv = d.cv;
 
+    if (cv.gateEyebrow === undefined) cv.gateEyebrow = "CHÂM NGÔN SỐNG";
+    if (cv.gateQuote === undefined) cv.gateQuote = "Chọn hành trình của bạn.";
+    if (cv.gateSub === undefined) cv.gateSub = "Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?";
+
     if (cv.eyebrow === undefined) cv.eyebrow = "HỒ SƠ NĂNG LỰC CÁ NHÂN";
     if (cv.contactLine === undefined) cv.contactLine = "TP. Hồ Chí Minh • Sẵn sàng kết nối và hợp tác";
     if (cv.introTitle === undefined) cv.introTitle = "01 · Giới thiệu bản thân";
@@ -53,9 +57,7 @@ window.HomeFeature = {
     if (cv.skillBoxLabel === undefined) cv.skillBoxLabel = "CHUYÊN MÔN CHÍNH";
     if (cv.skillBoxValue === undefined) cv.skillBoxValue = p.badge || "Quản trị Kinh doanh • HUB";
     if (cv.highlightTitle === undefined) cv.highlightTitle = "06 · Thành tích & Chứng chỉ";
-    if (!Array.isArray(cv.highlights)) {
-      cv.highlights = [];
-    }
+    if (!Array.isArray(cv.highlights)) cv.highlights = [];
     if (cv.projectsHeading === undefined) cv.projectsHeading = "Dự án & Hoạt động Nổi bật";
     if (cv.projectsSubheading === undefined) {
       cv.projectsSubheading = "Các sản phẩm công nghệ, dự án khởi nghiệp và sự kiện mình đã thực hiện";
@@ -89,6 +91,9 @@ window.HomeFeature = {
     const adminControls = isAdmin
       ? `
         <div class="cv-admin-bar">
+          <button class="btn btn-sm btn-primary" onclick="HomeFeature.openEditGateModal()">
+            <i class="fa-solid fa-quote-left"></i> Sửa Châm ngôn cổng vào
+          </button>
           <button class="btn btn-sm btn-primary" onclick="HomeFeature.openEditBasicModal()">
             <i class="fa-solid fa-pen-to-square"></i> Sửa Hồ sơ & Tiêu đề CV
           </button>
@@ -186,7 +191,6 @@ window.HomeFeature = {
       <article class="card cv-sheet">
         ${adminControls}
 
-        <!-- Phần đầu CV: Không còn chữ AT. -->
         <header class="cv-header">
           <div class="avatar-wrap cv-avatar">
             ${
@@ -209,7 +213,6 @@ window.HomeFeature = {
 
         <div class="cv-divider"></div>
 
-        <!-- Nội dung CV 2 cột chuyên nghiệp -->
         <div class="cv-columns">
           <div class="cv-col">
             <div class="cv-block">
@@ -254,6 +257,40 @@ window.HomeFeature = {
         </div>
       </article>
     `;
+  },
+
+  // Hộp thoại sửa nhanh câu châm ngôn ở màn hình cổng vào
+  openEditGateModal() {
+    const d = this.ensureData();
+    const cv = d.cv;
+    AdminFeature.showModal(`
+      <h3 style="margin-bottom:14px;">Chỉnh sửa Câu châm ngôn cổng vào</h3>
+      <div class="form-group">
+        <label>Nhãn nhỏ phía trên (để trống nếu muốn ẩn)</label>
+        <input id="gate-edit-eyebrow" type="text" class="form-control" value="${this.esc(cv.gateEyebrow)}" placeholder="VD: CHÂM NGÔN SỐNG" />
+      </div>
+      <div class="form-group">
+        <label>Câu châm ngôn chính (có thể nhấn Enter để xuống dòng)</label>
+        <textarea id="gate-edit-quote" class="form-control" style="min-height:90px;" placeholder="Nhập câu châm ngôn của bạn...">${this.esc(cv.gateQuote)}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Dòng chữ nhỏ bên dưới (để trống nếu muốn ẩn)</label>
+        <input id="gate-edit-sub" type="text" class="form-control" value="${this.esc(cv.gateSub)}" placeholder="VD: Tác giả hoặc lời nhắn ngắn..." />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="HomeFeature.saveGateModal()">Lưu lên Cloud</button>
+      </div>
+    `);
+  },
+
+  async saveGateModal() {
+    const d = this.ensureData();
+    d.cv.gateEyebrow = (document.getElementById("gate-edit-eyebrow")?.value || "").trim();
+    d.cv.gateQuote = (document.getElementById("gate-edit-quote")?.value || "").trim() || "Chọn hành trình của bạn.";
+    d.cv.gateSub = (document.getElementById("gate-edit-sub")?.value || "").trim();
+    AdminFeature.closeModal();
+    await App.saveData();
   },
 
   openEditBasicModal() {
@@ -556,7 +593,7 @@ window.HomeFeature = {
     AdminFeature.showModal(`
       <h3 style="margin-bottom:14px;">Chỉnh sửa Kỹ năng & Thành tích</h3>
       <div class="form-group">
-        <label>Nhãn khung chuyên môn (thay cho chữ PROFILE cũ)</label>
+        <label>Nhãn khung chuyên môn</label>
         <input id="cv-spec-label" type="text" class="form-control" value="${this.esc(cv.skillBoxLabel)}" />
       </div>
       <div class="form-group">
@@ -586,15 +623,3 @@ window.HomeFeature = {
 
     d.skills = (document.getElementById("cv-skills-list")?.value || "")
       .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    d.cv.highlights = (document.getElementById("cv-highlights-list")?.value || "")
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    AdminFeature.closeModal();
-    await App.saveData();
-  }
-};
