@@ -1,217 +1,600 @@
 window.HomeFeature = {
-  render() {
-    const container = document.getElementById("tab-home");
-    const p = App.state.data.profile;
-    const isAdmin = App.state.isAdmin;
+  esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  },
 
-    if (document.body.classList.contains("experience-professional")) {
-      this.renderProfessional(container, p, isAdmin);
-      return;
+  ensureData() {
+    if (!App.state.data) App.state.data = {};
+    const d = App.state.data;
+    if (!d.profile) d.profile = {};
+    if (!Array.isArray(d.skills)) d.skills = Array.isArray(d.profile.skills) ? d.profile.skills : [];
+    if (!Array.isArray(d.profile.links)) d.profile.links = [];
+
+    const p = d.profile;
+    if (!d.cv) d.cv = {};
+    const cv = d.cv;
+
+    if (cv.eyebrow === undefined) cv.eyebrow = "HỒ SƠ NĂNG LỰC CÁ NHÂN";
+    if (cv.contactLine === undefined) cv.contactLine = "TP. Hồ Chí Minh • Sẵn sàng kết nối và hợp tác";
+    if (cv.introTitle === undefined) cv.introTitle = "01 · Giới thiệu bản thân";
+    if (cv.goalTitle === undefined) cv.goalTitle = "02 · Mục tiêu & Định hướng";
+    if (cv.goalContent === undefined) {
+      cv.goalContent =
+        "Kết hợp tư duy quản trị, truyền thông và công nghệ để xây dựng trải nghiệm, dự án và hoạt động có giá trị thực tiễn.";
+    }
+    if (cv.expTitle === undefined) cv.expTitle = "03 · Kinh nghiệm & Hoạt động";
+    if (!Array.isArray(cv.experiences)) {
+      cv.experiences = [
+        {
+          role: "Thành viên Ban Tổ chức",
+          org: "Các cuộc thi học thuật & Sự kiện sinh viên",
+          period: "2025 - Hiện tại",
+          detail: "Tham gia lập kế hoạch, điều phối sự kiện và kết nối đối ngoại cho các chương trình quy mô sinh viên."
+        }
+      ];
+    }
+    if (cv.eduTitle === undefined) cv.eduTitle = "04 · Học vấn";
+    if (!Array.isArray(cv.educations)) {
+      cv.educations = [
+        {
+          school: "Trường Đại học Ngân hàng TP. Hồ Chí Minh (HUB)",
+          major: "Quản trị Kinh doanh & Marketing",
+          period: "Đang theo học",
+          note: ""
+        }
+      ];
+    }
+    if (cv.skillTitle === undefined) cv.skillTitle = "05 · Kỹ năng & Năng lực";
+    if (cv.skillBoxLabel === undefined) cv.skillBoxLabel = "CHUYÊN MÔN CHÍNH";
+    if (cv.skillBoxValue === undefined) cv.skillBoxValue = p.badge || "Quản trị Kinh doanh • HUB";
+    if (cv.highlightTitle === undefined) cv.highlightTitle = "06 · Thành tích & Chứng chỉ";
+    if (!Array.isArray(cv.highlights)) {
+      cv.highlights = [];
+    }
+    if (cv.projectsHeading === undefined) cv.projectsHeading = "Dự án & Hoạt động Nổi bật";
+    if (cv.projectsSubheading === undefined) {
+      cv.projectsSubheading = "Các sản phẩm công nghệ, dự án khởi nghiệp và sự kiện mình đã thực hiện";
+    }
+    if (cv.blogHeading === undefined) cv.blogHeading = "Góc chia sẻ & Tài liệu";
+    if (cv.blogSubheading === undefined) {
+      cv.blogSubheading = "Những bài viết, ghi chép học tập và tài liệu chọn lọc";
     }
 
-    const skillsHtml = (p.skills || [])
-      .map((s) => `<span class="tag">${s}</span>`)
-      .join("");
+    return d;
+  },
 
-    const linksHtml = (p.links || [])
+  render() {
+    const container = document.getElementById("tab-home");
+    if (!container) return;
+
+    const d = this.ensureData();
+    const p = d.profile;
+    const cv = d.cv;
+    const isAdmin = App.state.isAdmin;
+
+    const name = p.name || "Phạm Anh Tú";
+    const role = p.role || p.title || p.subtitle || "Sinh viên ngành Quản trị Kinh doanh";
+    const bio =
+      p.bio ||
+      "Xin chào! Mình là Anh Tú, hiện đang theo học ngành Quản trị Kinh doanh tại Trường Đại học Ngân hàng TP.HCM (HUB).";
+    const avatar = p.avatar || "";
+    const links = Array.isArray(p.links) ? p.links : [];
+    const skills = Array.isArray(d.skills) ? d.skills : [];
+
+    const adminControls = isAdmin
+      ? `
+        <div class="cv-admin-bar">
+          <button class="btn btn-sm btn-primary" onclick="HomeFeature.openEditBasicModal()">
+            <i class="fa-solid fa-pen-to-square"></i> Sửa Hồ sơ & Tiêu đề CV
+          </button>
+          <button class="btn btn-sm" onclick="HomeFeature.openEditExpModal()">
+            <i class="fa-solid fa-briefcase"></i> Sửa Kinh nghiệm
+          </button>
+          <button class="btn btn-sm" onclick="HomeFeature.openEditEduModal()">
+            <i class="fa-solid fa-graduation-cap"></i> Sửa Học vấn
+          </button>
+          <button class="btn btn-sm" onclick="HomeFeature.openEditSkillsModal()">
+            <i class="fa-solid fa-award"></i> Sửa Kỹ năng & Thành tích
+          </button>
+        </div>
+      `
+      : "";
+
+    const linksHtml = links
       .map(
         (l) => `
-        <a href="${l.url}" target="_blank" rel="noopener" class="pill-link">
-          <i class="${l.icon || 'fa-solid fa-link'}"></i> ${l.label}
-        </a>`
+        <a class="pill-link" href="${this.esc(l.url)}" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> ${this.esc(l.label)}
+        </a>
+      `
       )
       .join("");
 
-    const cvButtonHtml = p.cvFileData
-      ? `<a href="${p.cvFileData}" download="${p.cvFileName || 'CV_AnhTu.pdf'}" class="pill-link" style="border-color: var(--accent);">
-          <i class="fa-solid fa-file-arrow-down"></i> Tải CV (${p.cvFileName})
-         </a>`
+    const cvFileBtn = p.cvUrl
+      ? `
+        <a class="pill-link pill-link-accent" href="${this.esc(p.cvUrl)}" target="_blank" rel="noopener noreferrer">
+          <i class="fa-solid fa-file-arrow-down"></i> Tải bản CV
+        </a>
+      `
       : "";
 
-    container.innerHTML = `
-      <div class="card">
-        ${
-          isAdmin
-            ? `<div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
-                <button class="btn btn-sm btn-primary" onclick="HomeFeature.openEditProfileModal()">
-                  <i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa Hồ sơ & Tải CV
-                </button>
-              </div>`
-            : ""
-        }
-        <div class="hero-grid">
-          <div class="avatar-wrap">
-            <img src="${p.avatarUrl}" alt="${p.name}" />
+    const expHtml = cv.experiences.length
+      ? cv.experiences
+          .map(
+            (item) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head">
+              <strong>${this.esc(item.role)}</strong>
+              ${item.period ? `<span class="cv-period">${this.esc(item.period)}</span>` : ""}
+            </div>
+            ${item.org ? `<div class="cv-entry-sub">${this.esc(item.org)}</div>` : ""}
+            ${item.detail ? `<p class="cv-entry-desc">${this.esc(item.detail)}</p>` : ""}
           </div>
-          <div>
-            <span class="hero-badge">${p.badge}</span>
-            <h1 class="hero-title">${p.name}</h1>
-            <p style="font-weight:600; color: var(--accent); margin-bottom:12px;">${p.headline}</p>
-            <p class="hero-bio">${p.bio}</p>
+        `
+          )
+          .join("")
+      : `<p class="cv-empty">Chưa có mục kinh nghiệm nào.</p>`;
+
+    const eduHtml = cv.educations.length
+      ? cv.educations
+          .map(
+            (item) => `
+          <div class="cv-entry">
+            <div class="cv-entry-head">
+              <strong>${this.esc(item.school)}</strong>
+              ${item.period ? `<span class="cv-period">${this.esc(item.period)}</span>` : ""}
+            </div>
+            ${item.major ? `<div class="cv-entry-sub">${this.esc(item.major)}</div>` : ""}
+            ${item.note ? `<p class="cv-entry-desc">${this.esc(item.note)}</p>` : ""}
+          </div>
+        `
+          )
+          .join("")
+      : `<p class="cv-empty">Chưa có thông tin học vấn.</p>`;
+
+    const skillsHtml = skills.length
+      ? `<div class="tag-list" style="margin-top:12px;">${skills
+          .map((s) => `<span class="tag">${this.esc(s)}</span>`)
+          .join("")}</div>`
+      : "";
+
+    const highlightsHtml =
+      cv.highlights.length > 0
+        ? `
+          <div class="cv-block">
+            <h3 class="cv-block-title">${this.esc(cv.highlightTitle)}</h3>
+            <ul class="cv-bullet-list">
+              ${cv.highlights.map((h) => `<li>${this.esc(h)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+        : isAdmin
+        ? `
+          <div class="cv-block">
+            <h3 class="cv-block-title">${this.esc(cv.highlightTitle)}</h3>
+            <p class="cv-empty">Chưa có mục nào — bấm "Sửa Kỹ năng & Thành tích" để thêm.</p>
+          </div>
+        `
+        : "";
+
+    container.innerHTML = `
+      <article class="card cv-sheet">
+        ${adminControls}
+
+        <!-- Phần đầu CV: Không còn chữ AT. -->
+        <header class="cv-header">
+          <div class="avatar-wrap cv-avatar">
+            ${
+              avatar
+                ? `<img src="${this.esc(avatar)}" alt="${this.esc(name)}" />`
+                : `<div class="cv-avatar-placeholder"><i class="fa-regular fa-user"></i></div>`
+            }
+          </div>
+          <div class="cv-identity">
+            ${cv.eyebrow ? `<div class="cv-eyebrow">${this.esc(cv.eyebrow)}</div>` : ""}
+            <h1 class="hero-title cv-name">${this.esc(name)}</h1>
+            <p class="cv-role">${this.esc(role)}</p>
+            ${cv.contactLine ? `<p class="cv-contact">${this.esc(cv.contactLine)}</p>` : ""}
             <div class="link-pills">
-              ${cvButtonHtml}
               ${linksHtml}
+              ${cvFileBtn}
             </div>
           </div>
-        </div>
-      </div>
+        </header>
 
-      <div class="card">
-        <h3 style="margin-bottom: 14px;"><i class="fa-solid fa-bolt" style="color:var(--accent)"></i> Kỹ năng & Thế mạnh chuyên môn</h3>
-        <div class="tag-list">
-          ${skillsHtml}
+        <div class="cv-divider"></div>
+
+        <!-- Nội dung CV 2 cột chuyên nghiệp -->
+        <div class="cv-columns">
+          <div class="cv-col">
+            <div class="cv-block">
+              <h3 class="cv-block-title">${this.esc(cv.introTitle)}</h3>
+              <p class="cv-paragraph">${this.esc(bio)}</p>
+            </div>
+
+            <div class="cv-block">
+              <h3 class="cv-block-title">${this.esc(cv.goalTitle)}</h3>
+              <p class="cv-paragraph">${this.esc(cv.goalContent)}</p>
+            </div>
+
+            <div class="cv-block">
+              <h3 class="cv-block-title">${this.esc(cv.expTitle)}</h3>
+              <div class="cv-timeline">${expHtml}</div>
+            </div>
+          </div>
+
+          <div class="cv-col">
+            <div class="cv-block">
+              <h3 class="cv-block-title">${this.esc(cv.eduTitle)}</h3>
+              <div class="cv-timeline">${eduHtml}</div>
+            </div>
+
+            <div class="cv-block">
+              <h3 class="cv-block-title">${this.esc(cv.skillTitle)}</h3>
+              ${
+                cv.skillBoxValue || cv.skillBoxLabel
+                  ? `
+                <div class="cv-specialty-box">
+                  <span class="cv-specialty-label">${this.esc(cv.skillBoxLabel)}</span>
+                  <div class="cv-specialty-value">${this.esc(cv.skillBoxValue)}</div>
+                </div>
+              `
+                  : ""
+              }
+              ${skillsHtml}
+            </div>
+
+            ${highlightsHtml}
+          </div>
         </div>
-      </div>
+      </article>
     `;
   },
 
-  renderProfessional(container, p, isAdmin) {
-    const skillsHtml = (p.skills || []).map((skill) => `<li>${skill}</li>`).join("");
-    const contactHtml = (p.links || [])
-      .filter((link) => !link.url.includes("example.com"))
-      .map((link) => `<a href="${link.url}" target="_blank" rel="noopener"><i class="${link.icon || "fa-solid fa-link"}"></i> ${link.label}</a>`)
-      .join("");
-    const cvButtonHtml = p.cvFileData
-      ? `<a class="resume-download" href="${p.cvFileData}" download="${p.cvFileName || "CV_AnhTu.pdf"}"><i class="fa-solid fa-download"></i> Tải CV</a>`
-      : "";
-    const adminButton = isAdmin
-      ? `<button class="btn btn-sm btn-primary" onclick="HomeFeature.openEditProfileModal()"><i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa hồ sơ</button>`
-      : "";
+  openEditBasicModal() {
+    const d = this.ensureData();
+    const p = d.profile;
+    const cv = d.cv;
 
-    container.innerHTML = `
-      <div class="resume-page">
-        <div class="resume-admin">${adminButton}</div>
-        <header class="resume-header">
-          <div class="resume-portrait"><img src="${p.avatarUrl}" alt="Ảnh đại diện ${p.name}" /></div>
-          <div class="resume-heading">
-            <p class="resume-kicker">CURRICULUM VITAE</p>
-            <h1>${p.name}</h1>
-            <p class="resume-role">${p.headline}</p>
-            <div class="resume-contact">${contactHtml}${cvButtonHtml}</div>
-          </div>
-          <span class="resume-mark" aria-hidden="true">AT.</span>
-        </header>
-        <div class="resume-rule"></div>
-        <div class="resume-columns">
-          <div class="resume-main-column">
-            <section class="resume-section">
-              <h2><span>01</span> Giới thiệu</h2>
-              <p class="resume-summary">${p.bio}</p>
-            </section>
-            <section class="resume-section">
-              <h2><span>02</span> Dự án tiêu biểu</h2>
-              <p class="resume-hint">Các sản phẩm học thuật, kinh doanh và truyền thông được trình bày trong mục Dự án bên dưới.</p>
-              <a class="resume-inline-link" href="#tab-projects" onclick="App.switchTab('projects'); return false;">Xem các dự án <i class="fa-solid fa-arrow-right"></i></a>
-            </section>
-            <section class="resume-section">
-              <h2><span>03</span> Định hướng</h2>
-              <p class="resume-summary">Kết hợp tư duy quản trị, marketing và công nghệ để xây dựng trải nghiệm, dự án và hoạt động có giá trị thực tiễn.</p>
-            </section>
-          </div>
-          <aside class="resume-sidebar">
-            <section class="resume-section">
-              <h2><span>04</span> Học vấn</h2>
-              <div class="resume-timeline"><span class="resume-dot"></span><div><h3>Trường Đại học Ngân hàng TP. Hồ Chí Minh</h3><p>Quản trị Kinh doanh & Marketing</p><small>Đang theo học</small></div></div>
-            </section>
-            <section class="resume-section">
-              <h2><span>05</span> Năng lực</h2>
-              <ul class="resume-skills">${skillsHtml}</ul>
-            </section>
-            <section class="resume-note"><span>PROFILE</span><p>${p.badge}</p></section>
-          </aside>
-        </div>
-      </div>`;
-  },
-
-  openEditProfileModal() {
-    const p = App.state.data.profile;
     const linksText = (p.links || []).map((l) => `${l.label} | ${l.url}`).join("\n");
 
     AdminFeature.showModal(`
-      <h3 style="margin-bottom:18px;">Chỉnh sửa Hồ sơ Cá nhân</h3>
+      <h3 style="margin-bottom:14px;">Chỉnh sửa Hồ sơ & Tiêu đề CV</h3>
+
       <div class="form-group">
-        <label>Tên hiển thị</label>
-        <input id="edit-name" class="form-control" value="${p.name}" />
+        <label>Ảnh đại diện (Tải ảnh mới từ máy)</label>
+        <input id="cv-avatar-file" type="file" accept="image/*" class="form-control" />
       </div>
       <div class="form-group">
-        <label>Nhãn giới thiệu ngắn (Badge)</label>
-        <input id="edit-badge" class="form-control" value="${p.badge}" />
+        <label>Hoặc dán đường dẫn ảnh đại diện</label>
+        <input id="cv-avatar-url" type="text" class="form-control" value="${this.esc(p.avatar || "")}" placeholder="https://..." />
+      </div>
+
+      <div class="form-group">
+        <label>Nhãn tiêu đề trên cùng</label>
+        <input id="cv-eyebrow" type="text" class="form-control" value="${this.esc(cv.eyebrow)}" />
       </div>
       <div class="form-group">
-        <label>Tiêu đề chuyên môn (Headline)</label>
-        <input id="edit-headline" class="form-control" value="${p.headline}" />
+        <label>Họ và tên</label>
+        <input id="cv-name" type="text" class="form-control" value="${this.esc(p.name || "")}" />
       </div>
       <div class="form-group">
-        <label>Giới thiệu bản thân chi tiết</label>
-        <textarea id="edit-bio" class="form-control">${p.bio}</textarea>
+        <label>Chức danh / Ngành học</label>
+        <input id="cv-role" type="text" class="form-control" value="${this.esc(p.role || p.title || p.subtitle || "")}" />
       </div>
       <div class="form-group">
-        <label>Đổi Ảnh đại diện (Chọn ảnh từ máy hoặc dán link ảnh)</label>
-        <input type="file" id="edit-avatar-file" accept="image/*" class="form-control" style="margin-bottom:8px;" />
-        <input id="edit-avatar-url" class="form-control" placeholder="Hoặc dán URL ảnh..." value="${p.avatarUrl}" />
+        <label>Dòng thông tin liên hệ nhanh (Địa điểm, Email, SĐT...)</label>
+        <input id="cv-contact" type="text" class="form-control" value="${this.esc(cv.contactLine)}" />
       </div>
       <div class="form-group">
-        <label>Đính kèm File CV / Portfolio (PDF, DOCX < 2.5MB)</label>
-        <input type="file" id="edit-cv-file" accept=".pdf,.doc,.docx" class="form-control" />
-        ${p.cvFileName ? `<small style="color:var(--accent)">Đang lưu: ${p.cvFileName}</small>` : ""}
+        <label>Đường dẫn tải file CV (Google Drive / PDF — để trống nếu không dùng)</label>
+        <input id="cv-file-url" type="text" class="form-control" value="${this.esc(p.cvUrl || "")}" placeholder="https://drive.google.com/..." />
       </div>
       <div class="form-group">
-        <label>Kỹ năng (Cách nhau bằng dấu phẩy)</label>
-        <input id="edit-skills" class="form-control" value="${(p.skills || []).join(", ")}" />
+        <label>Các nút liên kết (Mỗi dòng: Tên hiển thị | Đường dẫn URL)</label>
+        <textarea id="cv-links" class="form-control" style="min-height:80px;">${this.esc(linksText)}</textarea>
+      </div>
+
+      <hr style="border:none; border-top:1px dashed var(--border-frost); margin:18px 0;" />
+
+      <div class="form-group">
+        <label>Tiêu đề Mục 01</label>
+        <input id="cv-intro-title" type="text" class="form-control" value="${this.esc(cv.introTitle)}" />
       </div>
       <div class="form-group">
-        <label>Các liên kết mạng xã hội (Mỗi dòng: Tên hiển thị | Link URL)</label>
-        <textarea id="edit-links" class="form-control" placeholder="GitHub | https://github.com/...">${linksText}</textarea>
+        <label>Nội dung Giới thiệu bản thân</label>
+        <textarea id="cv-bio" class="form-control">${this.esc(p.bio || "")}</textarea>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-        <button class="btn btn-secondary" onclick="AdminFeature.closeModal()">Hủy</button>
-        <button class="btn btn-primary" onclick="HomeFeature.saveProfile()">Lưu thay đổi</button>
+
+      <div class="form-group">
+        <label>Tiêu đề Mục 02</label>
+        <input id="cv-goal-title" type="text" class="form-control" value="${this.esc(cv.goalTitle)}" />
+      </div>
+      <div class="form-group">
+        <label>Nội dung Mục tiêu & Định hướng</label>
+        <textarea id="cv-goal-content" class="form-control" style="min-height:85px;">${this.esc(cv.goalContent)}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tiêu đề Mục 03 (Kinh nghiệm)</label>
+        <input id="cv-exp-title" type="text" class="form-control" value="${this.esc(cv.expTitle)}" />
+      </div>
+      <div class="form-group">
+        <label>Tiêu đề Mục 04 (Học vấn)</label>
+        <input id="cv-edu-title" type="text" class="form-control" value="${this.esc(cv.eduTitle)}" />
+      </div>
+      <div class="form-group">
+        <label>Tiêu đề Mục 05 (Kỹ năng)</label>
+        <input id="cv-skill-title" type="text" class="form-control" value="${this.esc(cv.skillTitle)}" />
+      </div>
+      <div class="form-group">
+        <label>Tiêu đề Mục 06 (Thành tích & Chứng chỉ)</label>
+        <input id="cv-highlight-title" type="text" class="form-control" value="${this.esc(cv.highlightTitle)}" />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="HomeFeature.saveBasicModal()">Lưu thay đổi</button>
       </div>
     `);
   },
 
-  async saveProfile() {
-    const p = App.state.data.profile;
-    p.name = document.getElementById("edit-name").value.trim();
-    p.badge = document.getElementById("edit-badge").value.trim();
-    p.headline = document.getElementById("edit-headline").value.trim();
-    p.bio = document.getElementById("edit-bio").value;
-    p.avatarUrl = document.getElementById("edit-avatar-url").value.trim();
+  async saveBasicModal() {
+    const d = this.ensureData();
+    const p = d.profile;
+    const cv = d.cv;
 
-    const avatarInput = document.getElementById("edit-avatar-file");
-    if (avatarInput.files && avatarInput.files[0]) {
-      p.avatarUrl = await App.readImageCompressed(avatarInput.files[0], 500);
-    }
-
-    const cvInput = document.getElementById("edit-cv-file");
-    if (cvInput.files && cvInput.files[0]) {
+    const fileInput = document.getElementById("cv-avatar-file");
+    let avatarVal = (document.getElementById("cv-avatar-url")?.value || "").trim();
+    if (fileInput && fileInput.files && fileInput.files[0]) {
       try {
-        p.cvFileData = await App.readFileAsDataURL(cvInput.files[0]);
-        p.cvFileName = cvInput.files[0].name;
-      } catch (err) {
-        alert(err.message);
+        avatarVal = await App.readImageCompressed(fileInput.files[0], 600);
+      } catch (e) {
+        alert("Không thể đọc ảnh: " + e.message);
         return;
       }
     }
 
-    p.skills = document
-      .getElementById("edit-skills")
-      .value.split(",")
+    p.avatar = avatarVal;
+    p.name = (document.getElementById("cv-name")?.value || "").trim();
+    p.role = (document.getElementById("cv-role")?.value || "").trim();
+    p.title = p.role;
+    p.bio = (document.getElementById("cv-bio")?.value || "").trim();
+    p.cvUrl = (document.getElementById("cv-file-url")?.value || "").trim();
+
+    const rawLinks = (document.getElementById("cv-links")?.value || "").split("\n");
+    p.links = rawLinks
+      .map((line) => line.split("|").map((s) => s.trim()))
+      .filter((parts) => parts.length >= 2 && parts[0] && parts[1])
+      .map((parts) => ({ label: parts[0], url: parts[1] }));
+
+    cv.eyebrow = (document.getElementById("cv-eyebrow")?.value || "").trim();
+    cv.contactLine = (document.getElementById("cv-contact")?.value || "").trim();
+    cv.introTitle = (document.getElementById("cv-intro-title")?.value || "").trim() || "01 · Giới thiệu bản thân";
+    cv.goalTitle = (document.getElementById("cv-goal-title")?.value || "").trim() || "02 · Mục tiêu & Định hướng";
+    cv.goalContent = (document.getElementById("cv-goal-content")?.value || "").trim();
+    cv.expTitle = (document.getElementById("cv-exp-title")?.value || "").trim() || "03 · Kinh nghiệm & Hoạt động";
+    cv.eduTitle = (document.getElementById("cv-edu-title")?.value || "").trim() || "04 · Học vấn";
+    cv.skillTitle = (document.getElementById("cv-skill-title")?.value || "").trim() || "05 · Kỹ năng & Năng lực";
+    cv.highlightTitle = (document.getElementById("cv-highlight-title")?.value || "").trim() || "06 · Thành tích & Chứng chỉ";
+
+    AdminFeature.closeModal();
+    await App.saveData();
+  },
+
+  openEditExpModal() {
+    const d = this.ensureData();
+    const list = d.cv.experiences || [];
+    const rowsHtml = list
+      .map(
+        (item, idx) => `
+        <div class="cv-edit-row" data-exp-row>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Mục #${idx + 1}</strong>
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('[data-exp-row]').remove()">Xóa</button>
+          </div>
+          <div class="form-group">
+            <label>Vai trò / Chức vụ</label>
+            <input type="text" class="form-control exp-role" value="${this.esc(item.role)}" />
+          </div>
+          <div class="form-group">
+            <label>Tổ chức / Đơn vị</label>
+            <input type="text" class="form-control exp-org" value="${this.esc(item.org)}" />
+          </div>
+          <div class="form-group">
+            <label>Thời gian</label>
+            <input type="text" class="form-control exp-period" value="${this.esc(item.period)}" />
+          </div>
+          <div class="form-group">
+            <label>Mô tả công việc / Thành quả</label>
+            <textarea class="form-control exp-detail" style="min-height:70px;">${this.esc(item.detail)}</textarea>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    AdminFeature.showModal(`
+      <h3 style="margin-bottom:14px;">Quản lý Kinh nghiệm & Hoạt động</h3>
+      <div id="exp-rows-wrap">${rowsHtml}</div>
+      <button type="button" class="btn btn-sm" style="margin-bottom:16px;" onclick="HomeFeature.appendExpRow()">
+        <i class="fa-solid fa-plus"></i> Thêm mục mới
+      </button>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="HomeFeature.saveExpModal()">Lưu thay đổi</button>
+      </div>
+    `);
+  },
+
+  appendExpRow() {
+    const wrap = document.getElementById("exp-rows-wrap");
+    if (!wrap) return;
+    const div = document.createElement("div");
+    div.className = "cv-edit-row";
+    div.setAttribute("data-exp-row", "");
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>Mục mới</strong>
+        <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('[data-exp-row]').remove()">Xóa</button>
+      </div>
+      <div class="form-group"><label>Vai trò / Chức vụ</label><input type="text" class="form-control exp-role" /></div>
+      <div class="form-group"><label>Tổ chức / Đơn vị</label><input type="text" class="form-control exp-org" /></div>
+      <div class="form-group"><label>Thời gian</label><input type="text" class="form-control exp-period" placeholder="VD: 2025 - 2026" /></div>
+      <div class="form-group"><label>Mô tả công việc / Thành quả</label><textarea class="form-control exp-detail" style="min-height:70px;"></textarea></div>
+    `;
+    wrap.appendChild(div);
+  },
+
+  async saveExpModal() {
+    const d = this.ensureData();
+    const rows = document.querySelectorAll("[data-exp-row]");
+    const updated = [];
+    rows.forEach((row) => {
+      const role = (row.querySelector(".exp-role")?.value || "").trim();
+      const org = (row.querySelector(".exp-org")?.value || "").trim();
+      const period = (row.querySelector(".exp-period")?.value || "").trim();
+      const detail = (row.querySelector(".exp-detail")?.value || "").trim();
+      if (role || org || detail) updated.push({ role, org, period, detail });
+    });
+    d.cv.experiences = updated;
+    AdminFeature.closeModal();
+    await App.saveData();
+  },
+
+  openEditEduModal() {
+    const d = this.ensureData();
+    const list = d.cv.educations || [];
+    const rowsHtml = list
+      .map(
+        (item, idx) => `
+        <div class="cv-edit-row" data-edu-row>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Học vấn #${idx + 1}</strong>
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('[data-edu-row]').remove()">Xóa</button>
+          </div>
+          <div class="form-group">
+            <label>Tên trường / Đơn vị đào tạo</label>
+            <input type="text" class="form-control edu-school" value="${this.esc(item.school)}" />
+          </div>
+          <div class="form-group">
+            <label>Chuyên ngành / Chương trình</label>
+            <input type="text" class="form-control edu-major" value="${this.esc(item.major)}" />
+          </div>
+          <div class="form-group">
+            <label>Thời gian / Trạng thái</label>
+            <input type="text" class="form-control edu-period" value="${this.esc(item.period)}" />
+          </div>
+          <div class="form-group">
+            <label>Ghi chú / GPA / Thành tích (tùy chọn)</label>
+            <input type="text" class="form-control edu-note" value="${this.esc(item.note || "")}" />
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    AdminFeature.showModal(`
+      <h3 style="margin-bottom:14px;">Quản lý Học vấn</h3>
+      <div id="edu-rows-wrap">${rowsHtml}</div>
+      <button type="button" class="btn btn-sm" style="margin-bottom:16px;" onclick="HomeFeature.appendEduRow()">
+        <i class="fa-solid fa-plus"></i> Thêm trường / khóa học
+      </button>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="HomeFeature.saveEduModal()">Lưu thay đổi</button>
+      </div>
+    `);
+  },
+
+  appendEduRow() {
+    const wrap = document.getElementById("edu-rows-wrap");
+    if (!wrap) return;
+    const div = document.createElement("div");
+    div.className = "cv-edit-row";
+    div.setAttribute("data-edu-row", "");
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>Mục mới</strong>
+        <button type="button" class="btn btn-sm btn-danger" onclick="this.closest('[data-edu-row]').remove()">Xóa</button>
+      </div>
+      <div class="form-group"><label>Tên trường / Đơn vị đào tạo</label><input type="text" class="form-control edu-school" /></div>
+      <div class="form-group"><label>Chuyên ngành / Chương trình</label><input type="text" class="form-control edu-major" /></div>
+      <div class="form-group"><label>Thời gian / Trạng thái</label><input type="text" class="form-control edu-period" placeholder="VD: 2025 - 2029" /></div>
+      <div class="form-group"><label>Ghi chú / GPA / Thành tích</label><input type="text" class="form-control edu-note" /></div>
+    `;
+    wrap.appendChild(div);
+  },
+
+  async saveEduModal() {
+    const d = this.ensureData();
+    const rows = document.querySelectorAll("[data-edu-row]");
+    const updated = [];
+    rows.forEach((row) => {
+      const school = (row.querySelector(".edu-school")?.value || "").trim();
+      const major = (row.querySelector(".edu-major")?.value || "").trim();
+      const period = (row.querySelector(".edu-period")?.value || "").trim();
+      const note = (row.querySelector(".edu-note")?.value || "").trim();
+      if (school || major) updated.push({ school, major, period, note });
+    });
+    d.cv.educations = updated;
+    AdminFeature.closeModal();
+    await App.saveData();
+  },
+
+  openEditSkillsModal() {
+    const d = this.ensureData();
+    const cv = d.cv;
+    const skillsText = (d.skills || []).join(", ");
+    const highlightsText = (cv.highlights || []).join("\n");
+
+    AdminFeature.showModal(`
+      <h3 style="margin-bottom:14px;">Chỉnh sửa Kỹ năng & Thành tích</h3>
+      <div class="form-group">
+        <label>Nhãn khung chuyên môn (thay cho chữ PROFILE cũ)</label>
+        <input id="cv-spec-label" type="text" class="form-control" value="${this.esc(cv.skillBoxLabel)}" />
+      </div>
+      <div class="form-group">
+        <label>Nội dung khung chuyên môn</label>
+        <input id="cv-spec-value" type="text" class="form-control" value="${this.esc(cv.skillBoxValue)}" />
+      </div>
+      <div class="form-group">
+        <label>Danh sách Kỹ năng (ngăn cách nhau bằng dấu phẩy)</label>
+        <textarea id="cv-skills-list" class="form-control" style="min-height:85px;" placeholder="Quản trị sự kiện, Đối ngoại, Marketing số, Canva, Excel...">${this.esc(skillsText)}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Thành tích & Chứng chỉ (mỗi dòng 1 mục — để trống nếu muốn ẩn)</label>
+        <textarea id="cv-highlights-list" class="form-control" style="min-height:95px;" placeholder="Mỗi dòng là một thành tích hoặc chứng chỉ...">${this.esc(highlightsText)}</textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="HomeFeature.saveSkillsModal()">Lưu thay đổi</button>
+      </div>
+    `);
+  },
+
+  async saveSkillsModal() {
+    const d = this.ensureData();
+    d.cv.skillBoxLabel = (document.getElementById("cv-spec-label")?.value || "").trim();
+    d.cv.skillBoxValue = (document.getElementById("cv-spec-value")?.value || "").trim();
+    d.profile.badge = d.cv.skillBoxValue;
+
+    d.skills = (document.getElementById("cv-skills-list")?.value || "")
+      .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
 
-    p.links = document
-      .getElementById("edit-links")
-      .value.split("\n")
-      .map((line) => {
-        const parts = line.split("|");
-        if (parts.length < 2) return null;
-        return { label: parts[0].trim(), url: parts[1].trim(), icon: "fa-solid fa-arrow-up-right-from-square" };
-      })
+    d.cv.highlights = (document.getElementById("cv-highlights-list")?.value || "")
+      .split("\n")
+      .map((s) => s.trim())
       .filter(Boolean);
 
     AdminFeature.closeModal();
     await App.saveData();
   }
 };
-
