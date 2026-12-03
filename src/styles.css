@@ -1183,3 +1183,44 @@ body.experience-professional .experience-switch {
     gap: 24px;
   }
 }
+/* =========================================================
+   TỐI GIẢN 2 KHUNG CỔNG VÀO & CÂU CHÂM NGÔN
+   ========================================================= */
+.gate-choice {
+  min-height: 210px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  padding: 36px 28px !important;
+}
+
+.gate-choice .choice-index,
+.gate-choice .choice-symbol,
+.gate-choice .choice-copy,
+.gate-choice .choice-action {
+  display: none !important;
+}
+
+.gate-choice .choice-title {
+  font-size: clamp(1.6rem, 2.8vw, 2.25rem) !important;
+  letter-spacing: -0.02em;
+  margin: 0 !important;
+}
+
+.gate-intro h1 {
+  font-size: clamp(2rem, 4.6vw, 3.4rem) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.03em !important;
+  white-space: pre-line;
+}
+
+#gate-subtitle {
+  white-space: pre-line;
+}
+
+@media (max-width: 680px) {
+  .gate-choice {
+    min-height: 150px !important;
+    padding: 26px 20px !important;
+  }
+}
