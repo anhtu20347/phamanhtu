@@ -1,6 +1,6 @@
 window.HomeFeature = {
   esc(str) {
-    return String(str ?? "")
+    return String(str === undefined || str === null ? "" : str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -8,15 +8,37 @@ window.HomeFeature = {
       .replace(/'/g, "&#39;");
   },
 
-  ensureData() {
-    if (!App.state.data) App.state.data = {};
-    const d = App.state.data;
-    if (!d.profile) d.profile = {};
-    if (!Array.isArray(d.skills)) d.skills = Array.isArray(d.profile.skills) ? d.profile.skills : [];
-    if (!Array.isArray(d.profile.links)) d.profile.links = [];
+  toArray(val) {
+    if (Array.isArray(val)) return val.filter(function (x) { return x !== null && x !== undefined; });
+    if (val && typeof val === "object") {
+      return Object.values(val).filter(function (x) { return x !== null && x !== undefined; });
+    }
+    return [];
+  },
 
+  ensureData() {
+    if (!window.App) return { profile: {}, skills: [], projects: [], posts: [], cv: {} };
+    if (!App.state.data || typeof App.state.data !== "object") App.state.data = {};
+    const d = App.state.data;
+    if (!d.profile || typeof d.profile !== "object") d.profile = {};
     const p = d.profile;
-    if (!d.cv) d.cv = {};
+
+    // Đồng bộ cả tên trường cũ trên Firebase (avatarUrl, headline, profile.skills) và tên mới
+    if (!p.avatarUrl && p.avatar) p.avatarUrl = p.avatar;
+    if (!p.avatar && p.avatarUrl) p.avatar = p.avatarUrl;
+    if (!p.headline && (p.role || p.title || p.subtitle)) {
+      p.headline = p.role || p.title || p.subtitle;
+    }
+    if (!p.role && p.headline) p.role = p.headline;
+
+    const mergedSkills = this.toArray(d.skills).length > 0
+      ? this.toArray(d.skills)
+      : this.toArray(p.skills);
+    d.skills = mergedSkills;
+    p.skills = mergedSkills;
+    p.links = this.toArray(p.links);
+
+    if (!d.cv || typeof d.cv !== "object") d.cv = {};
     const cv = d.cv;
 
     if (cv.gateEyebrow === undefined) cv.gateEyebrow = "CHÂM NGÔN SỐNG";
@@ -32,7 +54,7 @@ window.HomeFeature = {
         "Kết hợp tư duy quản trị, truyền thông và công nghệ để xây dựng trải nghiệm, dự án và hoạt động có giá trị thực tiễn.";
     }
     if (cv.expTitle === undefined) cv.expTitle = "03 · Kinh nghiệm & Hoạt động";
-    if (!Array.isArray(cv.experiences)) {
+    if (cv.experiences === undefined) {
       cv.experiences = [
         {
           role: "Thành viên Ban Tổ chức",
@@ -41,9 +63,12 @@ window.HomeFeature = {
           detail: "Tham gia lập kế hoạch, điều phối sự kiện và kết nối đối ngoại cho các chương trình quy mô sinh viên."
         }
       ];
+    } else {
+      cv.experiences = this.toArray(cv.experiences);
     }
+
     if (cv.eduTitle === undefined) cv.eduTitle = "04 · Học vấn";
-    if (!Array.isArray(cv.educations)) {
+    if (cv.educations === undefined) {
       cv.educations = [
         {
           school: "Trường Đại học Ngân hàng TP. Hồ Chí Minh (HUB)",
@@ -52,12 +77,16 @@ window.HomeFeature = {
           note: ""
         }
       ];
+    } else {
+      cv.educations = this.toArray(cv.educations);
     }
+
     if (cv.skillTitle === undefined) cv.skillTitle = "05 · Kỹ năng & Năng lực";
     if (cv.skillBoxLabel === undefined) cv.skillBoxLabel = "CHUYÊN MÔN CHÍNH";
     if (cv.skillBoxValue === undefined) cv.skillBoxValue = p.badge || "Quản trị Kinh doanh • HUB";
     if (cv.highlightTitle === undefined) cv.highlightTitle = "06 · Thành tích & Chứng chỉ";
-    if (!Array.isArray(cv.highlights)) cv.highlights = [];
+    cv.highlights = this.toArray(cv.highlights);
+
     if (cv.projectsHeading === undefined) cv.projectsHeading = "Dự án & Hoạt động Nổi bật";
     if (cv.projectsSubheading === undefined) {
       cv.projectsSubheading = "Các sản phẩm công nghệ, dự án khởi nghiệp và sự kiện mình đã thực hiện";
@@ -77,16 +106,16 @@ window.HomeFeature = {
     const d = this.ensureData();
     const p = d.profile;
     const cv = d.cv;
-    const isAdmin = App.state.isAdmin;
+    const isAdmin = Boolean(App.state.isAdmin);
 
     const name = p.name || "Phạm Anh Tú";
-    const role = p.role || p.title || p.subtitle || "Sinh viên ngành Quản trị Kinh doanh";
+    const role = p.headline || p.role || p.title || "Sinh viên ngành Quản trị Kinh doanh";
     const bio =
       p.bio ||
       "Xin chào! Mình là Anh Tú, hiện đang theo học ngành Quản trị Kinh doanh tại Trường Đại học Ngân hàng TP.HCM (HUB).";
-    const avatar = p.avatar || "";
-    const links = Array.isArray(p.links) ? p.links : [];
-    const skills = Array.isArray(d.skills) ? d.skills : [];
+    const avatar = p.avatarUrl || p.avatar || "";
+    const links = this.toArray(p.links);
+    const skills = this.toArray(d.skills);
 
     const adminControls = isAdmin
       ? `
@@ -114,19 +143,26 @@ window.HomeFeature = {
       .map(
         (l) => `
         <a class="pill-link" href="${this.esc(l.url)}" target="_blank" rel="noopener noreferrer">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> ${this.esc(l.label)}
+          <i class="${this.esc(l.icon || "fa-solid fa-arrow-up-right-from-square")}"></i> ${this.esc(l.label)}
         </a>
       `
       )
       .join("");
 
-    const cvFileBtn = p.cvUrl
-      ? `
+    let cvFileBtn = "";
+    if (p.cvFileData) {
+      cvFileBtn = `
+        <a class="pill-link pill-link-accent" href="${this.esc(p.cvFileData)}" download="${this.esc(p.cvFileName || "CV_PhamAnhTu.pdf")}">
+          <i class="fa-solid fa-file-arrow-down"></i> Tải CV (${this.esc(p.cvFileName || "PDF")})
+        </a>
+      `;
+    } else if (p.cvUrl) {
+      cvFileBtn = `
         <a class="pill-link pill-link-accent" href="${this.esc(p.cvUrl)}" target="_blank" rel="noopener noreferrer">
           <i class="fa-solid fa-file-arrow-down"></i> Tải bản CV
         </a>
-      `
-      : "";
+      `;
+    }
 
     const expHtml = cv.experiences.length
       ? cv.experiences
@@ -259,7 +295,6 @@ window.HomeFeature = {
     `;
   },
 
-  // Hộp thoại sửa nhanh câu châm ngôn ở màn hình cổng vào
   openEditGateModal() {
     const d = this.ensureData();
     const cv = d.cv;
@@ -286,9 +321,9 @@ window.HomeFeature = {
 
   async saveGateModal() {
     const d = this.ensureData();
-    d.cv.gateEyebrow = (document.getElementById("gate-edit-eyebrow")?.value || "").trim();
-    d.cv.gateQuote = (document.getElementById("gate-edit-quote")?.value || "").trim() || "Chọn hành trình của bạn.";
-    d.cv.gateSub = (document.getElementById("gate-edit-sub")?.value || "").trim();
+    d.cv.gateEyebrow = (document.getElementById("gate-edit-eyebrow").value || "").trim();
+    d.cv.gateQuote = (document.getElementById("gate-edit-quote").value || "").trim() || "Chọn hành trình của bạn.";
+    d.cv.gateSub = (document.getElementById("gate-edit-sub").value || "").trim();
     AdminFeature.closeModal();
     await App.saveData();
   },
@@ -298,7 +333,7 @@ window.HomeFeature = {
     const p = d.profile;
     const cv = d.cv;
 
-    const linksText = (p.links || []).map((l) => `${l.label} | ${l.url}`).join("\n");
+    const linksText = this.toArray(p.links).map((l) => `${l.label} | ${l.url}`).join("\n");
 
     AdminFeature.showModal(`
       <h3 style="margin-bottom:14px;">Chỉnh sửa Hồ sơ & Tiêu đề CV</h3>
@@ -309,7 +344,7 @@ window.HomeFeature = {
       </div>
       <div class="form-group">
         <label>Hoặc dán đường dẫn ảnh đại diện</label>
-        <input id="cv-avatar-url" type="text" class="form-control" value="${this.esc(p.avatar || "")}" placeholder="https://..." />
+        <input id="cv-avatar-url" type="text" class="form-control" value="${this.esc(p.avatarUrl || p.avatar || "")}" placeholder="https://..." />
       </div>
 
       <div class="form-group">
@@ -322,14 +357,19 @@ window.HomeFeature = {
       </div>
       <div class="form-group">
         <label>Chức danh / Ngành học</label>
-        <input id="cv-role" type="text" class="form-control" value="${this.esc(p.role || p.title || p.subtitle || "")}" />
+        <input id="cv-role" type="text" class="form-control" value="${this.esc(p.headline || p.role || "")}" />
       </div>
       <div class="form-group">
         <label>Dòng thông tin liên hệ nhanh (Địa điểm, Email, SĐT...)</label>
         <input id="cv-contact" type="text" class="form-control" value="${this.esc(cv.contactLine)}" />
       </div>
       <div class="form-group">
-        <label>Đường dẫn tải file CV (Google Drive / PDF — để trống nếu không dùng)</label>
+        <label>Tải file CV từ máy (PDF/DOCX dưới 2.5MB)</label>
+        <input id="cv-upload-file" type="file" accept=".pdf,.doc,.docx" class="form-control" />
+        ${p.cvFileName ? `<small style="color:var(--accent)">File đang lưu: ${this.esc(p.cvFileName)}</small>` : ""}
+      </div>
+      <div class="form-group">
+        <label>Hoặc dán link CV (Google Drive / Canva — để trống nếu không dùng)</label>
         <input id="cv-file-url" type="text" class="form-control" value="${this.esc(p.cvUrl || "")}" placeholder="https://drive.google.com/..." />
       </div>
       <div class="form-group">
@@ -387,7 +427,7 @@ window.HomeFeature = {
     const cv = d.cv;
 
     const fileInput = document.getElementById("cv-avatar-file");
-    let avatarVal = (document.getElementById("cv-avatar-url")?.value || "").trim();
+    let avatarVal = (document.getElementById("cv-avatar-url").value || "").trim();
     if (fileInput && fileInput.files && fileInput.files[0]) {
       try {
         avatarVal = await App.readImageCompressed(fileInput.files[0], 600);
@@ -397,28 +437,41 @@ window.HomeFeature = {
       }
     }
 
-    p.avatar = avatarVal;
-    p.name = (document.getElementById("cv-name")?.value || "").trim();
-    p.role = (document.getElementById("cv-role")?.value || "").trim();
-    p.title = p.role;
-    p.bio = (document.getElementById("cv-bio")?.value || "").trim();
-    p.cvUrl = (document.getElementById("cv-file-url")?.value || "").trim();
+    const cvUpload = document.getElementById("cv-upload-file");
+    if (cvUpload && cvUpload.files && cvUpload.files[0]) {
+      try {
+        p.cvFileData = await App.readFileAsDataURL(cvUpload.files[0]);
+        p.cvFileName = cvUpload.files[0].name;
+      } catch (e) {
+        alert(e.message);
+        return;
+      }
+    }
 
-    const rawLinks = (document.getElementById("cv-links")?.value || "").split("\n");
+    p.avatarUrl = avatarVal;
+    p.avatar = avatarVal;
+    p.name = (document.getElementById("cv-name").value || "").trim();
+    p.headline = (document.getElementById("cv-role").value || "").trim();
+    p.role = p.headline;
+    p.title = p.headline;
+    p.bio = (document.getElementById("cv-bio").value || "").trim();
+    p.cvUrl = (document.getElementById("cv-file-url").value || "").trim();
+
+    const rawLinks = (document.getElementById("cv-links").value || "").split("\n");
     p.links = rawLinks
       .map((line) => line.split("|").map((s) => s.trim()))
       .filter((parts) => parts.length >= 2 && parts[0] && parts[1])
-      .map((parts) => ({ label: parts[0], url: parts[1] }));
+      .map((parts) => ({ label: parts[0], url: parts[1], icon: "fa-solid fa-arrow-up-right-from-square" }));
 
-    cv.eyebrow = (document.getElementById("cv-eyebrow")?.value || "").trim();
-    cv.contactLine = (document.getElementById("cv-contact")?.value || "").trim();
-    cv.introTitle = (document.getElementById("cv-intro-title")?.value || "").trim() || "01 · Giới thiệu bản thân";
-    cv.goalTitle = (document.getElementById("cv-goal-title")?.value || "").trim() || "02 · Mục tiêu & Định hướng";
-    cv.goalContent = (document.getElementById("cv-goal-content")?.value || "").trim();
-    cv.expTitle = (document.getElementById("cv-exp-title")?.value || "").trim() || "03 · Kinh nghiệm & Hoạt động";
-    cv.eduTitle = (document.getElementById("cv-edu-title")?.value || "").trim() || "04 · Học vấn";
-    cv.skillTitle = (document.getElementById("cv-skill-title")?.value || "").trim() || "05 · Kỹ năng & Năng lực";
-    cv.highlightTitle = (document.getElementById("cv-highlight-title")?.value || "").trim() || "06 · Thành tích & Chứng chỉ";
+    cv.eyebrow = (document.getElementById("cv-eyebrow").value || "").trim();
+    cv.contactLine = (document.getElementById("cv-contact").value || "").trim();
+    cv.introTitle = (document.getElementById("cv-intro-title").value || "").trim() || "01 · Giới thiệu bản thân";
+    cv.goalTitle = (document.getElementById("cv-goal-title").value || "").trim() || "02 · Mục tiêu & Định hướng";
+    cv.goalContent = (document.getElementById("cv-goal-content").value || "").trim();
+    cv.expTitle = (document.getElementById("cv-exp-title").value || "").trim() || "03 · Kinh nghiệm & Hoạt động";
+    cv.eduTitle = (document.getElementById("cv-edu-title").value || "").trim() || "04 · Học vấn";
+    cv.skillTitle = (document.getElementById("cv-skill-title").value || "").trim() || "05 · Kỹ năng & Năng lực";
+    cv.highlightTitle = (document.getElementById("cv-highlight-title").value || "").trim() || "06 · Thành tích & Chứng chỉ";
 
     AdminFeature.closeModal();
     await App.saveData();
@@ -493,10 +546,10 @@ window.HomeFeature = {
     const rows = document.querySelectorAll("[data-exp-row]");
     const updated = [];
     rows.forEach((row) => {
-      const role = (row.querySelector(".exp-role")?.value || "").trim();
-      const org = (row.querySelector(".exp-org")?.value || "").trim();
-      const period = (row.querySelector(".exp-period")?.value || "").trim();
-      const detail = (row.querySelector(".exp-detail")?.value || "").trim();
+      const role = (row.querySelector(".exp-role").value || "").trim();
+      const org = (row.querySelector(".exp-org").value || "").trim();
+      const period = (row.querySelector(".exp-period").value || "").trim();
+      const detail = (row.querySelector(".exp-detail").value || "").trim();
       if (role || org || detail) updated.push({ role, org, period, detail });
     });
     d.cv.experiences = updated;
@@ -573,10 +626,10 @@ window.HomeFeature = {
     const rows = document.querySelectorAll("[data-edu-row]");
     const updated = [];
     rows.forEach((row) => {
-      const school = (row.querySelector(".edu-school")?.value || "").trim();
-      const major = (row.querySelector(".edu-major")?.value || "").trim();
-      const period = (row.querySelector(".edu-period")?.value || "").trim();
-      const note = (row.querySelector(".edu-note")?.value || "").trim();
+      const school = (row.querySelector(".edu-school").value || "").trim();
+      const major = (row.querySelector(".edu-major").value || "").trim();
+      const period = (row.querySelector(".edu-period").value || "").trim();
+      const note = (row.querySelector(".edu-note").value || "").trim();
       if (school || major) updated.push({ school, major, period, note });
     });
     d.cv.educations = updated;
@@ -587,8 +640,8 @@ window.HomeFeature = {
   openEditSkillsModal() {
     const d = this.ensureData();
     const cv = d.cv;
-    const skillsText = (d.skills || []).join(", ");
-    const highlightsText = (cv.highlights || []).join("\n");
+    const skillsText = this.toArray(d.skills).join(", ");
+    const highlightsText = this.toArray(cv.highlights).join("\n");
 
     AdminFeature.showModal(`
       <h3 style="margin-bottom:14px;">Chỉnh sửa Kỹ năng & Thành tích</h3>
@@ -617,16 +670,18 @@ window.HomeFeature = {
 
   async saveSkillsModal() {
     const d = this.ensureData();
-    d.cv.skillBoxLabel = (document.getElementById("cv-spec-label")?.value || "").trim();
-    d.cv.skillBoxValue = (document.getElementById("cv-spec-value")?.value || "").trim();
+    d.cv.skillBoxLabel = (document.getElementById("cv-spec-label").value || "").trim();
+    d.cv.skillBoxValue = (document.getElementById("cv-spec-value").value || "").trim();
     d.profile.badge = d.cv.skillBoxValue;
 
-    d.skills = (document.getElementById("cv-skills-list")?.value || "")
+    const skills = (document.getElementById("cv-skills-list").value || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+    d.skills = skills;
+    d.profile.skills = skills;
 
-    d.cv.highlights = (document.getElementById("cv-highlights-list")?.value || "")
+    d.cv.highlights = (document.getElementById("cv-highlights-list").value || "")
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean);
