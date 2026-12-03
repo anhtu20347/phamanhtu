@@ -623,3 +623,15 @@ window.HomeFeature = {
 
     d.skills = (document.getElementById("cv-skills-list")?.value || "")
       .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    d.cv.highlights = (document.getElementById("cv-highlights-list")?.value || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    AdminFeature.closeModal();
+    await App.saveData();
+  }
+};
