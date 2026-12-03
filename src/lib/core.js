@@ -53,7 +53,7 @@ window.App = {
     this.initScrollSpy();
   },
 
-  // Parallax 4 lớp siêu nhẹ bằng GPU (tự ngắt khi cuộn xuống nội dung dưới)
+  // Parallax 4 lớp siêu nhẹ bằng GPU
   initParallax() {
     const hero = document.getElementById("parallax-hero");
     const container = document.querySelector("[data-parallax-layers]");
@@ -124,7 +124,7 @@ window.App = {
     };
   },
 
-  // Tuyết rơi tối ưu: gom 3 lệnh vẽ/khung hình & tự tạm dừng khi không ở Winter Space
+  // Tuyết rơi tối ưu GPU
   initSnowfall() {
     const canvas = document.getElementById("snow-canvas");
     if (!canvas) return;
@@ -211,7 +211,6 @@ window.App = {
     document.addEventListener("visibilitychange", () => this.syncSnowState());
   },
 
-  // ScrollSpy dùng IntersectionObserver (không đọc offsetTop khi cuộn)
   initScrollSpy() {
     const sections = ["home", "projects", "blog"]
       .map((id) => document.getElementById(`tab-${id}`))
@@ -298,12 +297,12 @@ window.App = {
     if (toolbar && adminBtn && emailSpan) {
       if (isAdmin) {
         toolbar.classList.remove("hidden");
-        adminBtn.innerHTML = `<i class="fa-solid fa-user-check"></i> Admin`;
-        emailSpan.textContent = emailLabel || "Admin";
+        adminBtn.innerHTML = `<i class="fa-solid fa-user-check"></i> Quản trị`;
+        emailSpan.textContent = emailLabel || "Quản trị";
       } else {
         toolbar.classList.add("hidden");
-        adminBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Admin`;
-        emailSpan.textContent = "Admin";
+        adminBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Quản trị`;
+        emailSpan.textContent = "Quản trị";
       }
     }
     this.renderAll();
@@ -364,7 +363,7 @@ window.App = {
     const footerEdition = document.getElementById("footer-edition");
     if (footerEdition) {
       footerEdition.textContent =
-        experience === "professional" ? "Professional Portfolio" : "Winter Edition Space";
+        experience === "professional" ? "Curriculum Vitae" : "Không gian mùa đông";
     }
     if (this.syncSnowState) this.syncSnowState();
     if (this.refreshParallax) this.refreshParallax();
@@ -419,6 +418,30 @@ window.App = {
   },
 
   renderAll() {
+    // Đồng bộ câu châm ngôn trên màn hình cổng vào từ Firebase Cloud
+    try {
+      const cv = (this.state.data && this.state.data.cv) || {};
+      const eyebrowEl = document.getElementById("gate-eyebrow");
+      const titleEl = document.getElementById("gate-title");
+      const subEl = document.getElementById("gate-subtitle");
+
+      if (eyebrowEl) {
+        const eb = cv.gateEyebrow !== undefined ? cv.gateEyebrow : "CHÂM NGÔN SỐNG";
+        eyebrowEl.textContent = eb;
+        eyebrowEl.style.display = eb ? "" : "none";
+      }
+      if (titleEl) {
+        titleEl.textContent = cv.gateQuote || "Chọn hành trình của bạn.";
+      }
+      if (subEl) {
+        const sub = cv.gateSub !== undefined ? cv.gateSub : "Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?";
+        subEl.textContent = sub;
+        subEl.style.display = sub ? "" : "none";
+      }
+    } catch (e) {
+      console.error("Lỗi Gate Quote:", e);
+    }
+
     try { if (window.HomeFeature) HomeFeature.render(); } catch (e) { console.error("Lỗi Home:", e); }
     try { if (window.ProjectsFeature) ProjectsFeature.render(); } catch (e) { console.error("Lỗi Projects:", e); }
     try { if (window.BlogFeature) BlogFeature.render(); } catch (e) { console.error("Lỗi Blog:", e); }
