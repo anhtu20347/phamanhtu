@@ -114,4 +114,58 @@
             </svg>
           </div>
           <div data-parallax-layer="3" class="parallax__layer-title">
-            <p class="parallax__eyebrow">PHIÊN BẢN MÙA
+            <p class="parallax__eyebrow">PHIÊN BẢN MÙA ĐÔNG · 2026</p>
+            <h1 class="parallax__title">Phạm Anh Tú</h1>
+            <button type="button" class="parallax__scroll-cue" onclick="App.switchTab('home')">
+              Cuộn xuống để khám phá <i class="fa-solid fa-arrow-down"></i>
+            </button>
+          </div>
+          <div data-parallax-layer="4" class="parallax__layer-item parallax__layer-front">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" class="parallax__svg" aria-hidden="true">
+              <path d="M0 725 Q240 660 490 740 T980 720 T1440 690 L1440 900 L0 900 Z" fill="#090e1a" />
+              <g fill="#090e1a">
+                <polygon points="95,620 55,740 135,740" />
+                <polygon points="165,645 130,745 200,745" />
+                <polygon points="240,670 212,750 268,750" />
+                <polygon points="1210,660 1180,748 1240,748" />
+                <polygon points="1290,625 1252,742 1328,742" />
+                <polygon points="1365,600 1320,740 1410,740" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="parallax__fade"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nội dung 1 trang duy nhất -->
+  <main class="container main-content">
+    <section id="tab-home" class="tab-section active"></section>
+    <section id="tab-projects" class="tab-section active"></section>
+    <section id="tab-blog" class="tab-section active"></section>
+  </main>
+
+  <div id="modal-root"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>❄️ © <span id="year"></span> Phạm Anh Tú — <span id="footer-edition">Không gian mùa đông</span></p>
+    </div>
+  </footer>
+  <button id="experience-switch" class="experience-switch" onclick="App.returnToGate()" aria-label="Chọn lại không gian">ĐỔI KHÔNG GIAN</button>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <!-- Các module của web -->
+  <script src="src/lib/default-data.js?v=10"></script>
+  <script src="src/lib/core.js?v=10"></script>
+  <script src="src/features/home.js?v=10"></script>
+  <script src="src/features/projects.js?v=10"></script>
+  <script src="src/features/blog.js?v=10"></script>
+  <script src="src/features/admin-panel.js?v=10"></script>
+</body>
+</html>
