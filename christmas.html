@@ -11,7 +11,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-  <script defer src="src/features/letters.js?v=8"></script>
+  <script defer src="src/features/letters.js?v=9"></script>
 </head>
 <body>
   <main class="christmas-scene">
@@ -66,9 +66,9 @@
         <label>Lời chúc<textarea name="message" rows="4" required maxlength="3000"></textarea></label>
         <label>Liên kết (tùy chọn)<input name="link" type="url" maxlength="1500" placeholder="https://"></label>
         <label>Ảnh (tùy chọn, tối đa 8 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-        <small id="privacy">Tên bạn sẽ hiện công khai trên cây. Chỉ Anh Tú đọc được thư và xem tệp đính kèm.</small>
+        <small id="privacy">Tên bạn sẽ hiện trên cây. Người khác có thể đọc lời chúc, xem ảnh và liên kết bạn gửi. Hãy chỉ chia sẻ nội dung bạn muốn công khai.</small>
         <p id="letter-error" role="alert"></p>
-        <div class="letter-row"><button type="button" id="cancel-letter">Đóng</button><button type="submit">Gửi thư</button></div>
+        <div class="letter-row"><button type="button" id="cancel-letter">Đóng</button><button type="submit" aria-describedby="privacy">Gửi thư</button></div>
       </form>
     </dialog>
     <dialog id="reader" aria-labelledby="from">

@@ -46,7 +46,7 @@
     reader.dataset.letter = id;
     reader.showModal();
     if (!admin) {
-      message.textContent = "Đã gửi lời chúc riêng đến Anh Tú.";
+      message.textContent = "Đã gửi lời chúc đến Anh Tú.";
       return;
     }
     message.textContent = "Đang mở thư…";
@@ -157,16 +157,6 @@
   }
 
   const mailbox = {
-    async ready() {
-      if (!database || !connected) return false;
-      const probe = database.ref("christmas/private").push();
-      try {
-        const response = await fetch(probe.toString() + ".json", { cache: "no-store", credentials: "omit" });
-        return response.status === 401 || response.status === 403;
-      } catch {
-        return false;
-      }
-    },
     connect() {
       if (!window.firebase) return;
       const config = safeParseJSON(localStorage.getItem("anhtu_firebase_config"), null);
@@ -192,7 +182,6 @@
     },
     async send(name, letter) {
       if (!connected) throw new Error("Chưa kết nối được hộp thư. Hãy thử lại sau.");
-      if (!await this.ready()) throw new Error("Hộp thư riêng chưa sẵn sàng. Vui lòng thử lại sau.");
       const id = database.ref("christmas/names").push().key;
       pendingId = id;
       await database.ref("christmas").update({
@@ -214,15 +203,6 @@
   get("reply").onclick = () => {
     greeting.close();
     stationery.showModal();
-    const submit = form.querySelector('[type="submit"]');
-    submit.disabled = true;
-    get("privacy").textContent = "Đang kiểm tra hộp thư…";
-    mailbox.ready().then(ready => {
-      submit.disabled = !ready;
-      get("privacy").textContent = ready
-        ? "Tên bạn sẽ hiện công khai trên cây. Chỉ Anh Tú đọc được thư và xem tệp đính kèm."
-        : "Hộp thư riêng chưa sẵn sàng. Bạn có thể viết nháp và thử lại sau.";
-    });
   };
   get("cancel-letter").onclick = () => stationery.close();
   stationery.oncancel = event => { if (sending) event.preventDefault(); };
