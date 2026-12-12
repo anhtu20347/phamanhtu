@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="src/styles.css?v=13" />
+  <style>body #experience-gate {display:flex !important; visibility:visible !important; opacity:1 !important;} .gate-choice:disabled {cursor:not-allowed; opacity:.65; pointer-events:none;}</style>
 </head>
 <body>
   <!-- Cổng chọn hành trình -->
@@ -20,159 +21,19 @@
       <p id="gate-subtitle">Bạn muốn bắt đầu từ đâu?</p>
     </div>
     <div class="gate-choices">
-      <button type="button" class="gate-choice gate-choice-winter" onclick="App.enterExperience('winter')">
-        <span class="choice-title">Thế giới của Tú</span>
+      <button type="button" class="gate-choice gate-choice-winter" disabled aria-disabled="true">
+        <span class="choice-title">🔒 Thế giới của Tú</span><span>Đang bảo trì</span>
       </button>
-      <button type="button" class="gate-choice gate-choice-pro" onclick="App.enterExperience('professional')">
-        <span class="choice-title">Curriculum Vitae</span>
+      <button type="button" class="gate-choice gate-choice-pro" disabled aria-disabled="true">
+        <span class="choice-title">🔒 Curriculum Vitae</span><span>Đang bảo trì</span>
       </button>
       <a class="gate-choice gate-choice-christmas" href="christmas.html">
         <span class="choice-title" lang="en">Merry Christmas</span>
       </a>
     </div>
-    <p class="gate-footnote">Chọn một cánh cửa. Bạn luôn có thể đổi hành trình sau đó.</p>
+    <p class="gate-footnote">Hai không gian đang tạm đóng. Merry Christmas vẫn mở.</p>
   </section>
 
-  <!-- Hiệu ứng tuyết rơi tối ưu GPU -->
-  <canvas id="snow-canvas" class="snow-canvas"></canvas>
-
-  <!-- Thanh điều hướng -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#tab-home" class="brand" onclick="App.switchTab('home'); return false;">
-        <span class="brand-dot"></span> Anh Tú<span class="brand-sub">.space</span>
-      </a>
-      <nav class="nav-links">
-        <button class="nav-btn active" data-tab="home" onclick="App.switchTab('home')">
-          <i class="fa-regular fa-snowflake"></i> Bản thân
-        </button>
-        <button class="nav-btn" data-tab="projects" onclick="App.switchTab('projects')">
-          <i class="fa-solid fa-layer-group"></i> Dự án & Hoạt động
-        </button>
-        <button class="nav-btn" data-tab="blog" onclick="App.switchTab('blog')">
-          <i class="fa-regular fa-newspaper"></i> Góc chia sẻ & Tài liệu
-        </button>
-      </nav>
-      <div class="nav-actions">
-        <span id="sync-status" class="sync-badge">Đang tải...</span>
-        <button id="admin-toggle-btn" class="btn btn-outline" onclick="AdminFeature.openAuthModal()">
-          <i class="fa-solid fa-lock"></i> Quản trị
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Thanh công cụ Quản trị -->
-  <div id="admin-toolbar" class="admin-toolbar hidden">
-    <div class="container admin-toolbar-inner">
-      <div class="admin-status">
-        <i class="fa-solid fa-shield-halved"></i>
-        <span>Chế độ Quản trị viên (<strong id="admin-email-display">Quản trị</strong>) — Mọi thay đổi được lưu trực tiếp lên Cloud</span>
-      </div>
-      <div class="admin-actions">
-        <button class="btn btn-sm btn-secondary" onclick="AdminFeature.editChristmasGreeting()">
-          <i class="fa-solid fa-envelope"></i> Thư Giáng sinh
-        </button>
-        <button class="btn btn-sm btn-secondary" onclick="AdminFeature.exportBackup()">
-          <i class="fa-solid fa-download"></i> Sao lưu JSON
-        </button>
-        <button class="btn btn-sm btn-secondary" onclick="AdminFeature.openFirebaseConfigModal()">
-          <i class="fa-solid fa-cloud"></i> Cấu hình Cloud
-        </button>
-        <button class="btn btn-sm btn-danger" onclick="App.logoutAdmin()">
-          <i class="fa-solid fa-right-from-bracket"></i> Thoát
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Parallax 4 lớp tối ưu tốc độ khung hình (Chỉ hiện ở Thế giới của Tú) -->
-  <section id="parallax-hero" class="parallax" aria-label="Không gian mùa đông">
-    <div class="parallax__header">
-      <div class="parallax__visuals">
-        <div class="parallax__black-line-overflow"></div>
-        <div data-parallax-layers class="parallax__layers">
-          <div data-parallax-layer="1" class="parallax__layer-item parallax__layer-sky">
-            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="parallax__svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="winterSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#050914" />
-                  <stop offset="48%" stop-color="#0d1b32" />
-                  <stop offset="100%" stop-color="#193354" />
-                </linearGradient>
-                <radialGradient id="auroraGlow" cx="50%" cy="28%" r="55%">
-                  <stop offset="0%" stop-color="rgba(125, 211, 252, 0.34)" />
-                  <stop offset="60%" stop-color="rgba(56, 189, 248, 0.08)" />
-                  <stop offset="100%" stop-color="rgba(56, 189, 248, 0)" />
-                </radialGradient>
-              </defs>
-              <rect width="1440" height="900" fill="url(#winterSkyGrad)" />
-              <rect width="1440" height="900" fill="url(#auroraGlow)" />
-              <circle cx="1140" cy="170" r="46" fill="#e0f2fe" opacity="0.88" />
-              <circle cx="1140" cy="170" r="88" fill="#7dd3fc" opacity="0.16" />
-              <path d="M0 640 L210 430 L390 550 L620 350 L870 530 L1110 380 L1320 510 L1440 440 L1440 900 L0 900 Z" fill="#132540" opacity="0.88" />
-            </svg>
-          </div>
-          <div data-parallax-layer="2" class="parallax__layer-item parallax__layer-mid">
-            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" class="parallax__svg" aria-hidden="true">
-              <path d="M0 690 L180 510 L360 615 L560 460 L790 610 L1020 475 L1260 610 L1440 520 L1440 900 L0 900 Z" fill="#0f1e36" />
-              <path d="M180 510 L235 550 L198 548 L175 568 L152 544 Z M560 460 L625 512 L582 505 L555 528 L525 498 Z M1020 475 L1085 526 L1042 520 L1012 542 L982 515 Z" fill="#bae6fd" opacity="0.28" />
-            </svg>
-          </div>
-          <div data-parallax-layer="3" class="parallax__layer-title">
-            <p class="parallax__eyebrow">PHIÊN BẢN MÙA ĐÔNG · 2026</p>
-            <h1 class="parallax__title">Phạm Anh Tú</h1>
-            <button type="button" class="parallax__scroll-cue" onclick="App.switchTab('home')">
-              Cuộn xuống để khám phá <i class="fa-solid fa-arrow-down"></i>
-            </button>
-          </div>
-          <div data-parallax-layer="4" class="parallax__layer-item parallax__layer-front">
-            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" class="parallax__svg" aria-hidden="true">
-              <path d="M0 725 Q240 660 490 740 T980 720 T1440 690 L1440 900 L0 900 Z" fill="#090e1a" />
-              <g fill="#090e1a">
-                <polygon points="95,620 55,740 135,740" />
-                <polygon points="165,645 130,745 200,745" />
-                <polygon points="240,670 212,750 268,750" />
-                <polygon points="1210,660 1180,748 1240,748" />
-                <polygon points="1290,625 1252,742 1328,742" />
-                <polygon points="1365,600 1320,740 1410,740" />
-              </g>
-            </svg>
-          </div>
-        </div>
-        <div class="parallax__fade"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Nội dung 1 trang duy nhất -->
-  <main class="container main-content">
-    <section id="tab-home" class="tab-section active"></section>
-    <section id="tab-projects" class="tab-section active"></section>
-    <section id="tab-blog" class="tab-section active"></section>
-  </main>
-
-  <div id="modal-root"></div>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>❄️ © <span id="year"></span> Phạm Anh Tú — <span id="footer-edition">Không gian mùa đông</span></p>
-    </div>
-  </footer>
-  <button id="experience-switch" class="experience-switch" onclick="App.returnToGate()" aria-label="Chọn lại không gian">ĐỔI KHÔNG GIAN</button>
-
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-
-  <!-- Các module của web -->
-  <script src="src/lib/default-data.js?v=10"></script>
-  <script src="src/lib/cloud-config.js?v=2"></script>
-  <script src="src/lib/core.js?v=12"></script>
-  <script src="src/features/home.js?v=11"></script>
-  <script src="src/features/projects.js?v=10"></script>
-  <script src="src/features/blog.js?v=10"></script>
-  <script src="src/features/admin-panel.js?v=11"></script>
+  <!-- TEMPORARY MAINTENANCE: original application retained in previous Git commit. -->
 </body>
 </html>
