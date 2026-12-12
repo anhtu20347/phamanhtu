@@ -37,12 +37,21 @@ html {
 .gate-intro h1 { margin: 16px 0; font: 600 clamp(3rem, 7.6vw, 6rem)/1.04 'Be Vietnam Pro',Arial,sans-serif; letter-spacing: -.055em; }
 .gate-intro h1 em { color: #b9c8a8; font-weight: 400; }
 .gate-intro > p:last-child { color: #a1aaa0; font-size: .96rem; }
-.gate-choices { width: min(100%, 1040px); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gate-choices { width: min(100%, 1040px); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .gate-choice { position: relative; min-height: 310px; padding: 25px 28px; border: 1px solid rgba(224,237,230,.25); border-radius: 5px; color: inherit; background: linear-gradient(145deg,rgba(195,224,227,.13),rgba(28,48,53,.54) 58%,rgba(48,68,65,.38)),#19211b; text-align: left; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; transition: transform .25s,border-color .25s,background .25s; overflow: hidden; }
 .gate-choice-winter::after { content: "✳      ❄          ✧"; position: absolute; right: -4px; top: 50px; width: 45%; color: rgba(223,239,239,.12); font-size: 2.1rem; letter-spacing: .4em; line-height: 2.4; transform: rotate(-18deg); pointer-events: none; }
-.gate-choice:hover, .gate-choice:focus-visible { transform: translateY(-5px); border-color: #b9c8a8; outline: none; }
+.gate-choice:hover:enabled, .gate-choice:focus-visible { transform: translateY(-5px); border-color: #b9c8a8; outline: none; }
 .gate-choice-pro { background: radial-gradient(ellipse at 100% 5%,rgba(198,160,101,.2),transparent 48%),linear-gradient(140deg,#292d32 0%,#353638 55%,#493e32 100%); }
-.gate-choice-pro:hover, .gate-choice-pro:focus-visible { border-color: #d9caaa; }
+.gate-choice-pro:hover:enabled, .gate-choice-pro:focus-visible { border-color: #d9caaa; }
+.gate-choice-christmas {
+  background: radial-gradient(ellipse at 85% 0%, rgba(225, 173, 100, .24), transparent 60%),
+    linear-gradient(140deg, #301a22, #56252b);
+  text-decoration: none;
+}
+.gate-choice-christmas:hover, .gate-choice-christmas:focus-visible {
+  transform: translateY(-5px);
+  border-color: #f2d397;
+}
 .choice-symbol { margin: 20px 0 10px; font-size: 1.6rem; color: #b9c8a8; }
 .gate-choice-pro .choice-symbol { color: #d9caaa; }
 .choice-title { font: 600 clamp(1.5rem, 2.7vw, 2.1rem)/1.25 'Be Vietnam Pro',Arial,sans-serif; }
@@ -275,6 +284,7 @@ body {
 
 .admin-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1184,7 +1194,7 @@ body.experience-professional .experience-switch {
   }
 }
 /* =========================================================
-   TỐI GIẢN 2 KHUNG CỔNG VÀO & CÂU CHÂM NGÔN
+   TỐI GIẢN CỔNG VÀO & CÂU CHÂM NGÔN
    ========================================================= */
 .gate-choice {
   min-height: 210px !important;

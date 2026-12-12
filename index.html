@@ -8,16 +8,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="src/styles.css?v=10" />
+  <link rel="stylesheet" href="src/styles.css?v=13" />
 </head>
 <body>
-  <!-- Cổng chọn 2 không gian tối giản -->
+  <!-- Cổng chọn hành trình -->
   <section id="experience-gate" class="experience-gate" aria-labelledby="gate-title">
     <div class="gate-topline"><span>PHẠM ANH TÚ</span><span>TRANG CÁ NHÂN · 2026</span></div>
     <div class="gate-intro">
       <p id="gate-eyebrow" class="gate-eyebrow">CHÂM NGÔN SỐNG</p>
       <h1 id="gate-title">Chọn hành trình của bạn.</h1>
-      <p id="gate-subtitle">Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?</p>
+      <p id="gate-subtitle">Bạn muốn bắt đầu từ đâu?</p>
     </div>
     <div class="gate-choices">
       <button type="button" class="gate-choice gate-choice-winter" onclick="App.enterExperience('winter')">
@@ -26,6 +26,9 @@
       <button type="button" class="gate-choice gate-choice-pro" onclick="App.enterExperience('professional')">
         <span class="choice-title">Curriculum Vitae</span>
       </button>
+      <a class="gate-choice gate-choice-christmas" href="christmas.html">
+        <span class="choice-title" lang="en">Merry Christmas</span>
+      </a>
     </div>
     <p class="gate-footnote">Chọn một cánh cửa. Bạn luôn có thể đổi hành trình sau đó.</p>
   </section>
@@ -67,6 +70,9 @@
         <span>Chế độ Quản trị viên (<strong id="admin-email-display">Quản trị</strong>) — Mọi thay đổi được lưu trực tiếp lên Cloud</span>
       </div>
       <div class="admin-actions">
+        <button class="btn btn-sm btn-secondary" onclick="AdminFeature.editChristmasGreeting()">
+          <i class="fa-solid fa-envelope"></i> Thư Giáng sinh
+        </button>
         <button class="btn btn-sm btn-secondary" onclick="AdminFeature.exportBackup()">
           <i class="fa-solid fa-download"></i> Sao lưu JSON
         </button>
@@ -162,10 +168,11 @@
 
   <!-- Các module của web -->
   <script src="src/lib/default-data.js?v=10"></script>
-  <script src="src/lib/core.js?v=10"></script>
-  <script src="src/features/home.js?v=10"></script>
+  <script src="src/lib/cloud-config.js?v=2"></script>
+  <script src="src/lib/core.js?v=12"></script>
+  <script src="src/features/home.js?v=11"></script>
   <script src="src/features/projects.js?v=10"></script>
   <script src="src/features/blog.js?v=10"></script>
-  <script src="src/features/admin-panel.js?v=10"></script>
+  <script src="src/features/admin-panel.js?v=11"></script>
 </body>
 </html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#091426" />
+  <title>Merry Christmas | Phạm Anh Tú</title>
+  <link rel="stylesheet" href="src/christmas.css?v=8" />
+  <script defer src="src/features/christmas.js?v=9"></script>
+  <script defer src="src/lib/cloud-config.js?v=2"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script defer src="src/features/letters.js?v=8"></script>
+</head>
+<body>
+  <main class="christmas-scene">
+    <canvas id="christmas-canvas" aria-hidden="true"></canvas>
+    <a class="back-link" href="./">← Chọn hành trình</a>
+
+    <form class="code-panel" id="christmas-code" aria-labelledby="code-label" autocomplete="off">
+      <label id="code-label" for="code-input">Nhập mã Giáng sinh</label>
+      <div class="code-display">
+        <input id="code-input" type="password" inputmode="numeric" maxlength="4" aria-describedby="code-status" />
+        <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <p id="code-status" role="status"></p>
+      <div class="code-keys">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" id="code-delete" aria-label="Xóa chữ số cuối">⌫</button>
+      </div>
+    </form>
+    <h1 id="tree-title" class="visually-hidden" tabindex="-1" hidden>Ông già Noel và hai chú lùn cầm quà nhảy múa cùng bốn em nhỏ bên cây thông.</h1>
+    <section id="letters" hidden aria-label="Thư Giáng sinh">
+      <div id="tree-drag" role="slider" tabindex="0" aria-label="Xoay cây thông"
+        aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div>
+      <input type="hidden" id="rotation" value="0">
+      <div id="envelopes"></div>
+      <div class="letter-actions">
+        <button id="compose" type="button" aria-haspopup="dialog">Gửi lời chúc đến Tú</button>
+        <button id="next-letters" type="button" hidden>Thư khác</button>
+      </div>
+      <p id="delivery" role="status"></p>
+    </section>
+    <dialog id="greeting" aria-labelledby="greeting-title">
+      <h2 id="greeting-title">Thư từ Tú</h2>
+      <p id="greeting-body"></p>
+      <div class="letter-row">
+        <button id="close-greeting" type="button">Đóng</button>
+        <button id="reply" type="button">Viết thư</button>
+      </div>
+    </dialog>
+    <dialog id="stationery" aria-labelledby="letter-heading">
+      <form id="letter-form">
+        <h2 id="letter-heading">Gửi Anh Tú</h2>
+        <label>Tên của bạn<input name="sender" required maxlength="32" autocomplete="name"></label>
+        <label>Lời chúc<textarea name="message" rows="4" required maxlength="3000"></textarea></label>
+        <label>Liên kết (tùy chọn)<input name="link" type="url" maxlength="1500" placeholder="https://"></label>
+        <label>Ảnh (tùy chọn, tối đa 8 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <small id="privacy">Tên bạn sẽ hiện công khai trên cây. Chỉ Anh Tú đọc được thư và xem tệp đính kèm.</small>
+        <p id="letter-error" role="alert"></p>
+        <div class="letter-row"><button type="button" id="cancel-letter">Đóng</button><button type="submit">Gửi thư</button></div>
+      </form>
+    </dialog>
+    <dialog id="reader" aria-labelledby="from">
+      <h2 id="from"></h2>
+      <p id="message"></p>
+      <a id="attachment" target="_blank" rel="noopener noreferrer" hidden></a>
+      <img id="picture" alt="Ảnh đính kèm" hidden>
+      <form method="dialog"><button>Đóng</button></form>
+    </dialog>
+  </main>
+</body>
+</html>

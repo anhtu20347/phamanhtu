@@ -43,7 +43,7 @@ window.HomeFeature = {
 
     if (cv.gateEyebrow === undefined) cv.gateEyebrow = "CHÂM NGÔN SỐNG";
     if (cv.gateQuote === undefined) cv.gateQuote = "Chọn hành trình của bạn.";
-    if (cv.gateSub === undefined) cv.gateSub = "Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?";
+    if (cv.gateSub === undefined) cv.gateSub = "Bạn muốn bắt đầu từ đâu?";
 
     if (cv.eyebrow === undefined) cv.eyebrow = "HỒ SƠ NĂNG LỰC CÁ NHÂN";
     if (cv.contactLine === undefined) cv.contactLine = "TP. Hồ Chí Minh • Sẵn sàng kết nối và hợp tác";

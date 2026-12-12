@@ -1,0 +1,22 @@
+{
+  "christmas": {
+    "names": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && newData.exists() && $id.matches(/^[-a-zA-Z0-9_]{20}$/)",
+        ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32 && newData.parent().parent().child('private').child($id).exists()"
+      }
+    },
+    "private": {
+      "$id": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'phamanhtu2849@gmail.com'",
+        ".write": "!data.exists() && newData.exists() && $id.matches(/^[-a-zA-Z0-9_]{20}$/)",
+        ".validate": "newData.hasChildren(['message','link','photo']) && newData.parent().parent().child('names').child($id).exists()",
+        "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 3000" },
+        "link": { ".validate": "newData.isString() && newData.val().length <= 1500 && (newData.val() == '' || newData.val().matches(/^https?:\\/\\/.+/))" },
+        "photo": { ".validate": "newData.isString() && newData.val().length <= 900000 && (newData.val() == '' || newData.val().beginsWith('data:image/jpeg;base64,'))" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -1,24 +1,3 @@
-const DEFAULT_CLOUD_CONFIG = {
-  adminEmail: "phamanhtu2849@gmail.com",
-  firebaseConfig: {
-    apiKey: "AIzaSyCZCF7QKOlF2U2KGDoSRbIr_7VHWzJa5_k",
-    authDomain: "du-an-ca.firebaseapp.com",
-    databaseURL: "https://du-an-ca-default-rtdb.firebaseio.com",
-    projectId: "du-an-ca",
-    storageBucket: "du-an-ca.firebasestorage.app",
-    messagingSenderId: "754514100191",
-    appId: "1:754514100191:web:a2110bd884daf68d684e6a"
-  }
-};
-
-function safeParseJSON(str, fallback) {
-  try {
-    return str ? JSON.parse(str) : fallback;
-  } catch (e) {
-    return fallback;
-  }
-}
-
 window.App = {
   state: {
     data: null,
@@ -434,7 +413,10 @@ window.App = {
         titleEl.textContent = cv.gateQuote || "Chọn hành trình của bạn.";
       }
       if (subEl) {
-        const sub = cv.gateSub !== undefined ? cv.gateSub : "Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?";
+        const legacySubtitle = "Một con người, hai góc nhìn. Bạn muốn bắt đầu từ đâu?";
+        const sub = cv.gateSub === undefined || cv.gateSub === legacySubtitle
+          ? "Bạn muốn bắt đầu từ đâu?"
+          : cv.gateSub;
         subEl.textContent = sub;
         subEl.style.display = sub ? "" : "none";
       }

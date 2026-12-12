@@ -1,4 +1,55 @@
 window.AdminFeature = {
+  editChristmasGreeting() {
+    if (!App.state.isAdmin) return;
+    this.showModal(`
+      <form id="greeting-editor">
+        <h2>Thư Giáng sinh</h2>
+        <div class="form-group">
+          <label for="greeting-text">Khách sẽ đọc thư này trước khi viết lại cho bạn.</label>
+          <textarea id="greeting-text" class="form-control" rows="12" maxlength="5000" required></textarea>
+        </div>
+        <p role="alert" id="greeting-error"></p>
+        <div class="admin-actions">
+          <button type="button" class="btn" onclick="AdminFeature.closeModal()">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thư</button>
+        </div>
+      </form>
+    `);
+    const form = document.getElementById("greeting-editor");
+    const text = document.getElementById("greeting-text");
+    const error = document.getElementById("greeting-error");
+    const submit = form.querySelector('[type="submit"]');
+    text.value = App.state.data.christmasGreeting || DEFAULT_CHRISTMAS_GREETING;
+    text.focus();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const greeting = text.value.trim();
+      if (!greeting) {
+        error.textContent = "Hãy viết lời chúc trước khi lưu.";
+        return;
+      }
+      if (!App.state.isAdmin || !App.state.isCloudConnected || !window.firebase) {
+        error.textContent = "Hãy kiểm tra kết nối và đăng nhập quản trị để lưu thư.";
+        return;
+      }
+      error.textContent = "";
+      submit.disabled = text.readOnly = true;
+      submit.textContent = "Đang lưu…";
+      try {
+        await firebase.database().ref("portfolioData/christmasGreeting").set(greeting);
+        App.updateSyncBadge("Đã lưu thư Giáng sinh ✓", true);
+        if (form.isConnected) this.closeModal();
+      } catch {
+        error.textContent = "Chưa lưu được thư. Hãy kiểm tra quyền ghi Firebase rồi thử lại.";
+        if (!form.isConnected) App.updateSyncBadge("Chưa lưu được thư Giáng sinh", false);
+      } finally {
+        submit.disabled = text.readOnly = false;
+        submit.textContent = "Lưu thư";
+      }
+    };
+  },
+
   showModal(html) {
     const root = document.getElementById("modal-root");
     if (!root) return;
