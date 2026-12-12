@@ -9,7 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="src/styles.css?v=13" />
-  <style>body #experience-gate {display:flex !important; visibility:visible !important; opacity:1 !important;} .gate-choice:disabled {cursor:not-allowed; opacity:.65; pointer-events:none;} .maintenance-label {display:block; margin-top:10px; padding:5px 12px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:13px; font-weight:700; width:fit-content; max-width:100%;}</style>
+  <style>
+    body #experience-gate { display: flex; visibility: visible; opacity: 1; }
+    .gate-choice:disabled { cursor: not-allowed; }
+    .maintenance-label {
+      position: absolute;
+      z-index: 1;
+      top: 28px;
+      right: -42px;
+      width: 184px;
+      padding: 6px 0;
+      transform: rotate(34deg);
+      background: repeating-linear-gradient(135deg, #ffd282 0 10px, #ffc363 10px 20px);
+      border-block: 1px solid #271c11;
+      color: #33200d;
+      font: 800 .66rem/1.25 'Be Vietnam Pro', Arial, sans-serif;
+      letter-spacing: .04em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+  </style>
 </head>
 <body>
   <!-- Cổng chọn hành trình -->
