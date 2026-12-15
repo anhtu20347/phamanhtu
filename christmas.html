@@ -5,20 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#091426" />
   <title>Merry Christmas | Phạm Anh Tú</title>
-  <link rel="stylesheet" href="src/christmas.css?v=8" />
-  <script defer src="src/features/christmas.js?v=9"></script>
+  <link rel="stylesheet" href="src/christmas.css?v=11" />
+  <script defer src="src/features/alpine-fir.js?v=1"></script>
+  <script defer src="src/features/christmas-album.js?v=1"></script>
+  <script defer src="src/features/christmas.js?v=11"></script>
   <script defer src="src/lib/cloud-config.js?v=2"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-  <script defer src="src/features/letters.js?v=9"></script>
+  <script defer src="src/features/letters.js?v=10"></script>
 </head>
 <body>
   <main class="christmas-scene">
+    <picture class="village">
+      <source media="(max-aspect-ratio: 9/10)" srcset="src/snow-village-portrait.webp">
+      <img src="src/snow-village.webp" fetchpriority="high" alt="">
+    </picture>
     <canvas id="christmas-canvas" aria-hidden="true"></canvas>
     <a class="back-link" href="./">← Chọn hành trình</a>
 
     <form class="code-panel" id="christmas-code" aria-labelledby="code-label" autocomplete="off">
+      <div class="polar-star" aria-hidden="true">✦</div>
+      <h1 lang="en">Merry Christmas</h1>
       <label id="code-label" for="code-input">Nhập mã Giáng sinh</label>
       <div class="code-display">
         <input id="code-input" type="password" inputmode="numeric" maxlength="4" aria-describedby="code-status" />
@@ -44,13 +52,40 @@
       <div id="tree-drag" role="slider" tabindex="0" aria-label="Xoay cây thông"
         aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></div>
       <input type="hidden" id="rotation" value="0">
+      <div id="tree-photos"></div>
+      <div id="gift-boxes">
+        <button type="button" aria-label="Hộp quà xanh" data-box="0"></button>
+        <button type="button" aria-label="Hộp quà đỏ" data-box="1"></button>
+        <button type="button" aria-label="Hộp quà tím" data-box="2"></button>
+      </div>
       <div id="envelopes"></div>
       <div class="letter-actions">
         <button id="compose" type="button" aria-haspopup="dialog">Gửi lời chúc đến Tú</button>
         <button id="next-letters" type="button" hidden>Thư khác</button>
       </div>
       <p id="delivery" role="status"></p>
+      <div class="scene-tools" role="group" aria-label="Điều khiển cây thông">
+        <button type="button" id="zoom-out" aria-label="Thu nhỏ" title="Thu nhỏ">−</button>
+        <button type="button" id="reset-view" aria-label="Về góc nhìn ban đầu" title="Về góc nhìn ban đầu">100%</button>
+        <button type="button" id="zoom-in" aria-label="Phóng to" title="Phóng to">+</button>
+        <button type="button" id="hang-photo">Treo ảnh</button>
+        <button type="button" id="save-album" hidden>Lưu bản có ảnh</button>
+      </div>
     </section>
+    <input id="album-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <dialog id="memory" aria-labelledby="memory-title">
+      <div class="memory-heading">
+        <h2 id="memory-title"></h2>
+        <button type="button" id="close-memory" aria-label="Đóng ảnh">×</button>
+      </div>
+      <img id="memory-photo" alt="" hidden>
+      <p id="memory-info"></p>
+      <p id="memory-error" role="alert"></p>
+      <div class="letter-row">
+        <button type="button" id="remove-photo" hidden>Gỡ ảnh</button>
+        <button type="button" id="choose-photo">Chọn ảnh</button>
+      </div>
+    </dialog>
     <dialog id="greeting" aria-labelledby="greeting-title">
       <h2 id="greeting-title">Thư từ Tú</h2>
       <p id="greeting-body"></p>
@@ -79,5 +114,6 @@
       <form method="dialog"><button>Đóng</button></form>
     </dialog>
   </main>
+  <script type="application/json" id="album-data">{}</script>
 </body>
 </html>
